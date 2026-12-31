@@ -1,0 +1,2 @@
+# Keep upstream notices byte-for-byte, including original line endings.
+THIRD_PARTY_NOTICES.txt -text -whitespace linguist-generated=true

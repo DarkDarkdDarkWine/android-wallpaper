@@ -2,13 +2,17 @@
 
 每天早上换一张风景照，或者只轮换自己挑过的照片。桌面和锁屏可以分开设置，换之前能预览图标和时钟会挡住哪里。
 
-**Android 7.0 及以上** · v0.1.3 · [开始使用](#开始使用) · [换图排查](#换图排查) · [从源码构建](#从源码构建)
+**[下载 APK · v0.1.3](https://github.com/DarkDarkdDarkWine/android-wallpaper/releases/download/v0.1.3/wallpaper-0.1.3.apk)** · **Android 7.0 及以上** · [发行说明](https://github.com/DarkDarkdDarkWine/android-wallpaper/releases/tag/v0.1.3) · [SHA-256](https://github.com/DarkDarkdDarkWine/android-wallpaper/releases/download/v0.1.3/SHA256SUMS.txt)
+
+[开始使用](#开始使用) · [换图排查](#换图排查) · [从源码构建](#从源码构建) · [许可](#许可)
 
 <p align="center">
   <img src="docs/screenshots/home.png" width="31%" alt="今日页展示内置壁纸《海风与日落》和换图按钮">
   <img src="docs/screenshots/preview.png" width="31%" alt="月下轻舟的桌面预览，可调整裁切和设置位置">
   <img src="docs/screenshots/settings.png" width="31%" alt="自动更换设置，包含在线主题、仅自选、位置和频率">
 </p>
+
+**安装与更新**　用安卓手机打开下载的 `.apk` 文件。同一签名的旧版可以直接覆盖安装。如果安装时提示签名冲突，请先保留旧版，卸载会清除应用内的收藏和导入记录。
 
 ## 开始使用
 
@@ -55,7 +59,7 @@
 
 ## 从源码构建
 
-仓库提供源码，不含签名密钥或预编译 APK。准备 JDK 17、Android SDK Platform 35、Build Tools 35.0.0，设置 `JAVA_HOME` 和 `ANDROID_HOME`。可用 Android Studio 打开项目，也可以在终端执行以下命令。
+仓库不包含发布签名私钥。准备 JDK 17、Android SDK Platform 35、Build Tools 35.0.0，设置 `JAVA_HOME` 和 `ANDROID_HOME`。可用 Android Studio 打开项目，也可以在终端执行以下命令。
 
 ```sh
 git clone https://github.com/DarkDarkdDarkWine/android-wallpaper.git
@@ -81,6 +85,17 @@ Windows 使用 `gradlew.bat`。调试包生成在 `app/build/outputs/apk/debug/a
 [重启测试](app/src/androidTest/java/app/riying/wallpaper/BootScheduleTest.kt)使用 `temporaryDevice=reboot`。先运行 `arm`，重启模拟器并等待首次调度，再运行 `verifyAfterBoot`。约 55 秒的首次触发时间仅用于该测试。
 
 </details>
+
+## 许可
+
+项目作者拥有版权的代码、文档和素材采用 [MIT + NO CLAUDE 1.0](LICENSE)（`LicenseRef-MITNC-1.0`）。APK 内附完整许可文本，位于 `assets/LICENSE`。
+
+- **使用与分发**　符合许可条件的用户可以使用、修改和分发本项目。分发副本或实质性部分时须保留版权声明、许可声明及第 2 条。衍生作品也须遵守第 2 条。
+- **排除范围**　第 2 条不向 Anthropic、其关联方、代表它们行事的人员及为其利益运行的 Claude 等系统授权。独立用户为自己使用项目时仍可自行选择工具，但不能借此授权 Anthropic 留存或训练，详见第 2(c) 条。
+
+由于限制了授权对象，[MITNC-1.0](https://github.com/the-shop/mitnc/blob/main/versions/MITNC-1.0/LICENSE)属于源码可用许可，不符合 [OSI 的开源定义](https://opensource.org/osd)。
+
+[第三方组件声明](THIRD_PARTY_NOTICES.txt)列出了随 APK 分发的库及其条款。Gradle Wrapper 和第三方组件保留各自的许可。两张内置图由 AI 生成。Wallhaven 上的图片和用户导入的照片归各自权利人所有，不在本许可范围内。
 
 ---
 
