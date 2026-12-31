@@ -1,37 +1,87 @@
-# 壁纸 · Android 0.1.3
+# 壁纸
 
-一款能自动更换桌面和锁屏壁纸的 Android 应用。可以按主题从 Wallhaven 选图，也可以只轮换本地照片和收藏。支持预览裁切、离线预存和历史恢复。
+每天早上换一张风景照，或者只轮换自己挑过的照片。桌面和锁屏可以分开设置，换之前能预览图标和时钟会挡住哪里。
 
-[图源导航](./壁纸图源导航.html)　·　[构建说明](#从源码构建)
+**Android 7.0 及以上** · v0.1.3 · [开始使用](#开始使用) · [换图排查](#换图排查) · [从源码构建](#从源码构建)
 
-支持 Android 7.0 及以上。每台手机单独设置，不需要登录。桌面与锁屏的具体显示由系统和桌面启动器决定。
+<p align="center">
+  <img src="docs/screenshots/home.png" width="31%" alt="今日页展示内置壁纸《海风与日落》和换图按钮">
+  <img src="docs/screenshots/preview.png" width="31%" alt="月下轻舟的桌面预览，可调整裁切和设置位置">
+  <img src="docs/screenshots/settings.png" width="31%" alt="自动更换设置，包含在线主题、仅自选、位置和频率">
+</p>
 
-## 三种用法
+## 开始使用
 
-- **想先看效果**　打开「今日」→「预览并设置」，选择桌面、锁屏或两者。上下或左右拖动画面调整取景，也可以选择模糊填边。首次替换前请确认已保留需要的原壁纸。
-- **每天自动换新图**　在「自动更换」选择在线主题、题材和时间。默认约每天 8 点换一次桌面。点「开启」预览首张，确认后立即设置，之后按计划轮换。选「自定义」可调整不同主题的出现比例。
-- **只用自己选的图**　在「选图」导入照片，或点开两张内置壁纸分别收藏。到「自动更换」切换为「仅自选」，点「开启」。至少需要两张未屏蔽且内容不同的图。
+**先试一张。** 打开「今日」，点「预览并设置」。拖动画面调整取景，或选「模糊填边」保留完整图片。选好「桌面」「锁屏」或「两者」后再确认。建议先保存原壁纸，应用无法备份首次设置前的系统壁纸。
 
-首次设置前，「换一张」只切换首页推荐，点「预览并设置」确认后才更改系统壁纸。此后「换一张」会按所选位置直接更换，左侧回退按钮可以预览上一张。打开图片右上角菜单可屏蔽，设置里可恢复。系统相册的原文件不会被修改。
+**想每天自动换。** 打开「自动更换 → 在线主题 → 主题偏好」，选好题材，再选更换位置和频率。点「开启」会先预览，确认后**立即换上第一张**。自动更换默认关闭，预设时间是每天早上 8 点。
 
-手动换图优先使用预存图片。在线人像无法安全裁切时，会保留完整画面并用模糊背景填边。无法下载时，手动换图可以使用符合所选主题且未被屏蔽的内置壁纸。「仅自选」仍只使用收藏和导入的图片。
+**只想用自己的图。** 在「选图」里导入至少两张不同的照片，或把喜欢的壁纸加入收藏。回到「自动更换」，选「仅自选 → 开启」。想离线试用，可以在「选图 → 本地」里依次点开两张内置壁纸，分别点爱心。
 
-## 轮换与数据
+## 「换一张」会做什么
 
-- 在线来自 [Wallhaven](https://wallhaven.cc/help/api) 的 SFW 分级竖图。联网模式下缩略图可能使用移动流量，原图默认仅 Wi-Fi 下载。网站的内容标签不能保证每张图都适合全家。严格控制内容时使用「仅自选」。
-- 预取最多 5 张未使用图片，最近 30 张按编号和文件摘要去重。没有合适的图就保留现有壁纸。时间受 Android 后台调度和省电影响。手动从系统设置中改图后，自动更换会在下次检测到变化时暂停。
-- 本地导入只访问主动选择的图片，复制到应用私有目录，每张不超过 40 MB。删除相册原图不会删除这份副本。「移出自选」可停止轮换，最近使用的图片仍保留在历史中。清缓存不会清除收藏、导入和历史。卸载应用会删除这些应用内记录。
-- 使用随应用打包的 ML Kit 在本机检测人脸。有些人物、发型或时钟布局可能无法准确识别。自动在线人像会跳过无法安全构图的候选。可在手动预览里调整。参见 [ML Kit 数据说明](https://developers.google.com/ml-kit/terms)。
-- 本应用为个人使用准备，在线作品保留原站链接，请遵循[原站条款](https://wallhaven.cc/terms)。内置壁纸[海风与日落](./app/src/main/assets/dawn.png)和[月下轻舟](./app/src/main/assets/lake.png)由 AI 生成。
+| 当前状态 | 点击后的结果 |
+| --- | --- |
+| 还没有通过本应用设置过壁纸 | 只切换首页推荐。满意后再点「预览并设置」。 |
+| 已经设置过壁纸 | 直接按当前选择的位置换图。即使关闭了自动更换，手动按钮仍然可用。 |
+| 在线模式，暂时无法下载 | 先用预存图。没有预存时，尝试符合已选主题、未屏蔽且与当前不同的内置图。 |
+| 仅自选模式 | 只从导入和收藏中挑选。没有其他可用图片时保留当前壁纸。 |
+
+「今日」展示上次通过本应用设置的图。点左箭头可以预览上一张，也可以从「选图 → 历史」找回最近用过的图片。图片菜单里的「不再自动显示」可以屏蔽一张图，解除屏蔽请到「自动更换 → 已屏蔽」。
+
+## 轮换规则
+
+- **主题**　共 22 个主题，包括 10 个人像主题。在「主题偏好」点「只选人像」可一次选中这 10 项。想混搭风光、动漫和人像，可以用「自定义」调整各主题的出现频率。
+- **时间**　支持每天指定整点、每 6 小时或每 12 小时。间隔模式从最近一次换图重新计时。若刚换过图，距当天计划时间不足半小时，会跳过这次日程。
+- **在线选图**　从 [Wallhaven](https://wallhaven.cc/help/api) 取 SFW 分级、至少 1080 × 2400 的竖图。开启在线轮换后最多预存 5 张，新候选避开最近 30 张。手动换人像时，裁切不合适会改用模糊填边。后台自动选图时则跳过这类候选。
+- **自选图库**　小图库用完一轮后，会优先使用较久没显示的图。取消收藏、移出自选或屏蔽后，如果可用图片不足两张，自动轮换会暂停。
+
+## 换图排查
+
+| 遇到的情况 | 可以先检查 |
+| --- | --- |
+| 缩略图看得见，原图换不了 | 「自动更换 → 仅 Wi-Fi 下载原图」默认开启。缩略图可以走移动网络，原图需要连接 Wi-Fi 或关闭这个选项。 |
+| 到点没换 | 看「今日」里的状态和「自动更换」里的预存张数。定时任务缺图时保留现状，联网后再补图。系统省电和休眠也会推迟执行。 |
+| 离线时手动也换不了 | 内置的两张图分别对应「女性人像」和「山川自然」。如果没有符合偏好的另一张可用图，可以先收藏两张不同的图，再切到「仅自选」。 |
+| 自动更换自己停了 | 切换图源或在设置里改位置后需要重新开启。检测到系统壁纸被其他方式改动时，应用也会暂停，以免覆盖新图。 |
+| 图里的脸被时钟挡住 | 打开「调整」，切到锁屏预览，拖动图片或选「模糊填边」。模拟时钟与实际桌面布局可能有差异。 |
+
+## 图片与隐私
+
+- 无需账号。导入只读取主动选中的文件，每张最多 40 MB。应用保存独立副本，不修改相册原图。清理缓存会保留导入、收藏和历史。卸载会删除应用内记录。
+- 人脸检测通过随应用打包的 ML Kit 在设备上完成。ML Kit 可能发送使用情况和性能指标，详见 [ML Kit 条款](https://developers.google.com/ml-kit/terms)。
+- 在线图片的分级由站点提供，无法保证每张都适合所有人。需要逐张把关时，请使用「仅自选」。在线作品可从图片菜单回到原站，请遵守 [Wallhaven 条款](https://wallhaven.cc/terms)。
+- 截图使用两张 AI 生成的内置壁纸，[海风与日落](app/src/main/assets/dawn.png)和[月下轻舟](app/src/main/assets/lake.png)。仓库另附[图源导航](壁纸图源导航.html)，下载后可用浏览器打开。
 
 ## 从源码构建
 
-准备 JDK 17、Android SDK Platform 35 和 Build Tools 35.0.0。用 Android Studio 打开项目，或设置 `JAVA_HOME` 和 `ANDROID_HOME` 后在项目根目录执行以下命令。Windows 用户可用 `gradlew.bat`。
+仓库提供源码，不含签名密钥或预编译 APK。准备 JDK 17、Android SDK Platform 35、Build Tools 35.0.0，设置 `JAVA_HOME` 和 `ANDROID_HOME`。可用 Android Studio 打开项目，也可以在终端执行以下命令。
 
 ```sh
+git clone https://github.com/DarkDarkdDarkWine/android-wallpaper.git
+cd android-wallpaper
 ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 ```
 
-调试包位于 `app/build/outputs/apk/debug/app-debug.apk`。运行 `./gradlew :app:assembleRelease` 可构建发布包。仓库不含发布密钥，未配置签名时生成未签名的发布包。覆盖安装需要沿用原版本的签名。
+Windows 使用 `gradlew.bat`。调试包生成在 `app/build/outputs/apk/debug/app-debug.apk`。运行 `./gradlew :app:assembleRelease` 可构建发布包，未配置签名时产物未签名。应用 ID 为 `app.riying.wallpaper`，覆盖安装需要沿用原签名。
 
-设备测试放在 `app/src/androidTest`。只在一次性模拟器上传入 `temporaryDevice=yes`，相关测试会重置测试应用的数据并实际更换壁纸。关闭模拟器 Wi-Fi 后可验证离线换图。用例 `DeviceTest#livePortraitNextOnBothScreens` 还需要联网并传入 `liveGallery=yes`，会下载在线原图并更换模拟器的桌面和锁屏。重启测试使用 `temporaryDevice=reboot`，分为 `BootScheduleTest#arm` 和 `BootScheduleTest#verifyAfterBoot` 两个阶段，首个触发时间缩短到约 55 秒。
+<details>
+<summary>代码入口与设备测试</summary>
+
+项目使用 Kotlin、Jetpack Compose 和 WorkManager。
+
+| 想了解 | 从这里开始 |
+| --- | --- |
+| 图源检索、原图下载 | [Gallery.kt](app/src/main/java/app/riying/wallpaper/Gallery.kt) |
+| 人像取景与画面渲染 | [PictureFrame.kt](app/src/main/java/app/riying/wallpaper/PictureFrame.kt)、[Pictures.kt](app/src/main/java/app/riying/wallpaper/Pictures.kt) |
+| 定时调度、去重、预存 | [Rotation.kt](app/src/main/java/app/riying/wallpaper/Rotation.kt)、[RotationPolicy.kt](app/src/main/java/app/riying/wallpaper/RotationPolicy.kt)、[RotationQueue.kt](app/src/main/java/app/riying/wallpaper/RotationQueue.kt) |
+
+[设备测试](app/src/androidTest/java/app/riying/wallpaper/DeviceTest.kt)里的换图用例会重置测试应用数据并实际写入壁纸。请只在一次性模拟器上使用 `temporaryDevice=yes`。离线用例需要关闭 Wi-Fi。联网用例还需 `liveGallery=yes`，会下载原图并更改桌面和锁屏。
+
+[重启测试](app/src/androidTest/java/app/riying/wallpaper/BootScheduleTest.kt)使用 `temporaryDevice=reboot`。先运行 `arm`，重启模拟器并等待首次调度，再运行 `verifyAfterBoot`。约 55 秒的首次触发时间仅用于该测试。
+
+</details>
+
+---
+
+同系列 Android 应用 · [天气](https://github.com/DarkDarkdDarkWine/android-weather) · [倒数日](https://github.com/DarkDarkdDarkWine/android-countdown)
