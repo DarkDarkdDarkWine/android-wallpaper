@@ -12,7 +12,7 @@ enum class Target(val label: String) { HOME("桌面"), LOCK("锁屏"), BOTH("两
 data class Photo(
     val id: String, val topic: String, val url: String = "", val thumb: String = "",
     val page: String = "", val width: Int = 0, val height: Int = 0,
-    val hash: String = "", val crop: Crop? = null
+    val hash: String = "", val crop: Crop? = null, val downloadBytes: Long = 0
 ) {
     val title: String get() = when(topic) {
         "local" -> "本地照片"
@@ -86,6 +86,7 @@ internal object StateJson {
     private fun Photo.encode() = JSONObject().apply {
         put("id", id); put("topic", topic); put("url", url); put("thumb", thumb); put("page", page)
         put("width", width); put("height", height); put("hash", hash)
+        if (downloadBytes > 0) put("bytes", downloadBytes)
         crop?.let { put("x", it.x.toDouble()); put("y", it.y.toDouble()); put("fit", it.fit) }
     }
 
@@ -109,7 +110,8 @@ internal object StateJson {
                 with(arr.getJSONObject(i)) {
                     Photo(getString("id"), getString("topic"), optString("url"), optString("thumb"),
                         optString("page"), optInt("width"), optInt("height"), optString("hash"),
-                        if (has("x")) Crop(getDouble("x").toFloat(), getDouble("y").toFloat(), optBoolean("fit")) else null)
+                        if (has("x")) Crop(getDouble("x").toFloat(), getDouble("y").toFloat(), optBoolean("fit")) else null,
+                        optLong("bytes"))
                 }
             }
         }

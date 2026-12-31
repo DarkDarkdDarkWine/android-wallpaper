@@ -88,28 +88,39 @@ object Rotation {
         commit(context, state, photo, automatic = false)
     }
 
-    fun next(context: Context, stopped: () -> Boolean = { false }) {
+    // Before the first confirmation, changing the recommendation must never write a wallpaper.
+    fun next(context: Context, recommendation: Photo? = null, stopped: () -> Boolean = { false }): Photo {
         val initial = prepare(context)
-        if (!initial.localOnly && initial.queue.isEmpty()) {
+        val previewOnly = initial.history.isEmpty()
+        if (recommendation != null && !previewOnly) throw IOException("壁纸已更新，请重新选择")
+        val exclude = if (previewOnly) recommendation ?: cover else null
+        if (exclude != null && initial.queue.any { RotationPolicy.same(it, exclude) }) {
+            Store.edit(context) { s -> s.copy(queue = s.queue.filterNot { RotationPolicy.same(it, exclude) }) }
+        }
+        var failure: IOException? = null
+        if (!initial.localOnly && Store.read(context).queue.isEmpty()) {
             try {
-                RotationQueue(context, manual = true, stopped = stopped).fill()
+                RotationQueue(context, manual = true, exclude = exclude, stopped = stopped).fill()
             } catch (e: IOException) {
-                if (Store.read(context).queue.isEmpty()) {
-                    val reason = e.message?.takeIf { message -> message.any { it in '一'..'龥' } }
-                    throw IOException(reason ?: "获取壁纸失败，请检查网络后重试", e)
-                }
+                failure = e
             }
         }
-        synchronized(applyLock) {
-            if (stopped()) return
+        return synchronized(applyLock) {
+            if (stopped()) throw CancellationException()
             val state = prepare(context)
-            if (state.lastAt != initial.lastAt || state.target != initial.target || state.localOnly != initial.localOnly) {
+            if (state.lastAt != initial.lastAt || state.target != initial.target ||
+                state.selected != initial.selected || state.localOnly != initial.localOnly) {
                 throw IOException("壁纸或设置已更新，请重新选择")
             }
-            val photo = choose(context, state) ?: throw IOException(
-                if (state.localOnly) "没有其他可用图片，请再导入或收藏几张" else "没有可用壁纸，请稍后重试"
-            )
-            if (stopped()) return
+            val photo = choose(context, state, exclude) ?: run {
+                if (state.localOnly) throw IOException("没有其他可用图片，请再导入或收藏几张")
+                val current = exclude ?: state.history.firstOrNull()
+                offlineChoice(context, state, current) ?: throw IOException(
+                    failure?.message?.takeIf { it.any { c -> c in '一'..'龥' } }
+                        ?: "暂时无法下载新壁纸，请检查网络后重试", failure)
+            }
+            if (stopped()) throw CancellationException()
+            if (previewOnly) return@synchronized photo
             try {
                 commit(context, state, photo, automatic = false, stopped = stopped)
             } catch (e: IOException) {
@@ -120,13 +131,24 @@ object Rotation {
                 }
                 throw e
             }
+            photo
         }
     }
 
-    private fun choose(context: Context, state: State): Photo? {
-        if (!state.localOnly) return state.queue.firstOrNull()
+    private fun offlineChoice(context: Context, state: State, current: Photo?): Photo? {
+        // Never insert personal photos or a subject the user didn't choose into online rotation.
+        val subjects = mapOf("dawn" to "portrait", "lake" to "nature")
+        return bundled.asSequence()
+            .filter { subjects[it.id] in state.selected && it.id != current?.id && !state.isBlocked(it) }
+            .map { Gallery.download(context, it) }
+            .firstOrNull { !state.isBlocked(it) && (current == null || !RotationPolicy.same(it, current)) }
+    }
+
+    private fun choose(context: Context, state: State, exclude: Photo? = null): Photo? {
+        fun different(photo: Photo) = exclude == null || !RotationPolicy.same(exclude, photo)
+        if (!state.localOnly) return state.queue.firstOrNull(::different)
         val personal = RotationPolicy.personal(state) { Gallery.file(context, it).isFile }
-        val choice = personal.firstOrNull() ?: return null
+        val choice = personal.firstOrNull(::different) ?: return null
         if (choice.crop != null) return choice
         if (choice.topic != "local" && topics.none { it.id == choice.topic && it.category == "001" }) {
             return choice.copy(crop = Crop())

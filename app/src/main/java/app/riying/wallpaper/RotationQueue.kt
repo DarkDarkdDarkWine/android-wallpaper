@@ -8,6 +8,7 @@ import kotlin.random.Random
 internal class RotationQueue(
     private val context: Context,
     private val manual: Boolean,
+    private val exclude: Photo? = null,
     private val stopped: () -> Boolean = { false }
 ) {
     private val goal = if (manual) 1 else RotationPolicy.CAPACITY
@@ -23,9 +24,17 @@ internal class RotationQueue(
     }
 
     private fun unique(s: State, photo: Photo) = RotationPolicy.eligible(s, photo) &&
+        (exclude == null || !RotationPolicy.same(exclude, photo)) &&
         s.queue.none { RotationPolicy.same(it, photo) }
 
-    fun fill(): Boolean {
+    internal fun cropFor(topic: Topic, image: Photo, target: Target): Crop? {
+        if (topic.category != "001") return Crop()
+        val crop = Pictures.suggest(Gallery.file(context, image), size, target)
+        // Manual requests can keep the full frame. Background rotation still skips uncertain crops.
+        return if (manual && crop == null) Crop(fit = true) else crop
+    }
+
+    fun fill(search: (Topic, Boolean, Int) -> List<Photo> = Gallery::search): Boolean {
         var latest = Random.nextBoolean()
         val maxAttempts = if (manual) 3 else 12
         for (attempt in 0 until maxAttempts) {
@@ -34,15 +43,23 @@ internal class RotationQueue(
             val topic = RotationPolicy.pickTopic(state, skipped) ?: break
             // Go beyond the first page so that a single topic can outlast its top 24 results.
             val page = if (attempt == 0) 1 else Random.nextInt(1, 4)
-            val results = Gallery.search(topic, latest, page)
+            val results = try {
+                search(topic, latest, page)
+            } catch (e: Gallery.RateLimited) {
+                throw e
+            } catch (e: IOException) {
+                // A failed first search used to abort the button press before trying another result.
+                // Background jobs have their own backoff. Only retry once during a manual request.
+                if (!manual || attempt != 0) throw e
+                if (state.selected.size > 1) skipped += topic.id
+                latest = !latest
+                continue
+            }
             latest = !latest
             val candidate = results.asSequence()
                 .filter { it.id !in tried && unique(state, it) }
                 .shuffled()
-                .minByOrNull {
-                    // Prefer files that fill the display without enlargement.
-                    if (it.width >= size.width && it.height >= size.height) 0 else 1
-                }
+                .minByOrNull { RotationPolicy.downloadRank(it, size.width, size.height) }
             if (candidate == null) {
                 if (state.selected.size > 1) skipped += topic.id
                 continue
@@ -60,9 +77,7 @@ internal class RotationQueue(
                 continue
             }
             if (stopped()) return true
-            val crop = if (topic.category == "001") {
-                Pictures.suggest(Gallery.file(context, image), size, state.target) ?: continue
-            } else Crop()
+            val crop = cropFor(topic, image, state.target) ?: continue
             // The user may have paused, changed the screen, blocked the photo or switched
             // to local-only while the network request or face detection was in flight.
             val after = Store.edit(context) { current ->

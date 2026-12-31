@@ -184,14 +184,15 @@ internal object Wallhaven {
                 if (width < 1080 || height < 2400 || width >= height) continue
                 val mime = item.optString("file_type")
                 if (mime != "image/jpeg" && mime != "image/png") continue
-                if (item.optLong("file_size") > GalleryFiles.MAX_BYTES) continue
+                val bytes = item.optLong("file_size")
+                if (bytes > GalleryFiles.MAX_BYTES) continue
                 val id = item.optString("id")
                 val path = item.optString("path")
                 if (!isOriginal(id, path) || !seen.add(id)) continue
                 // The "lg" rendition is center-cropped to landscape and cuts faces off vertical photos.
                 val thumb = "https://th.wallhaven.cc/orig/${id.take(2)}/$id.jpg"
                 add(Photo(id = id, topic = topic.id, url = path, thumb = thumb,
-                    page = "https://wallhaven.cc/w/$id", width = width, height = height))
+                    page = "https://wallhaven.cc/w/$id", width = width, height = height, downloadBytes = bytes))
             }
         }
     }

@@ -8,6 +8,17 @@ import kotlin.random.Random
 internal object RotationPolicy {
     const val CAPACITY = 5
 
+    // Shuffle within each tier so fast downloads don't always mean the same picture.
+    fun downloadRank(image: Photo, width: Int, height: Int): Int {
+        val upscale = if (image.width >= width && image.height >= height) 0 else 1
+        val tier = when (image.downloadBytes) {
+            in 1..2_000_000L -> 0
+            in 0..5_000_000L -> 1
+            else -> 2
+        }
+        return tier * 2 + upscale
+    }
+
     // Calendar uses local wall time. Adding 24 hours instead would drift on daylight saving dates.
     fun nextAt(state: State, now: Long, zone: TimeZone = TimeZone.getDefault()): Long {
         if (!state.enabled) return 0L

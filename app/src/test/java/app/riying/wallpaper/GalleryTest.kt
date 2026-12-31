@@ -51,6 +51,14 @@ class GalleryTest {
         assertEquals(4032, item.height)
     }
 
+    @Test fun manualPickCanAvoidAnOversizedDownloadWithoutLosingResolution() {
+        val big = row.replace("o3vgm9","o3abcd").replace("1913103","29000000")
+        val small = row.replace("o3vgm9","o3tiny").replace("2688","1080").replace("1913103","400000")
+        val items = Wallhaven.parse(people, """{"data":[$big,$small,$row]}""")
+        val chosen = items.minBy { RotationPolicy.downloadRank(it, 1208, 2624) }
+        assertEquals("o3vgm9", chosen.id)
+    }
+
     @Test fun failedCopiesNeverPublishPartialImages() {
         val files = GalleryFiles(temp.root)
         assertThrows(IOException::class.java) {

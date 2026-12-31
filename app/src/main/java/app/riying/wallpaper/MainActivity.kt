@@ -111,7 +111,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
-        SnackbarHost(snack, Modifier.align(Alignment.BottomCenter).padding(bottom=68.dp))
+        SnackbarHost(snack, Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top=6.dp))
     }
 }
 
@@ -171,7 +171,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable private fun Today(vm: WallpaperModel, state: State) {
-    val p = state.history.firstOrNull() ?: cover
+    val p = state.history.firstOrNull() ?: vm.recommendation
     val first = state.history.isEmpty()
     val past = state.history.getOrNull(1)
     Box(Modifier.fillMaxSize()) {
@@ -212,7 +212,7 @@ class MainActivity : ComponentActivity() {
                 Primary(if(first) "预览并设置" else "换一张", Modifier.weight(1f)) {
                     if (first) vm.open(p) else vm.next()
                 }
-                OutlinedButton(onClick={ if(first) vm.open() else vm.open(p) },
+                OutlinedButton(onClick={ if(first) vm.next() else vm.open(p) },
                     modifier=Modifier.heightIn(min=52.dp), shape=RoundedCornerShape(17.dp),
                     border=BorderStroke(1.dp,Color.White.copy(.35f))) {
                     Text(if (first) "换一张" else "调整", color=Color.White,fontSize=15.sp)

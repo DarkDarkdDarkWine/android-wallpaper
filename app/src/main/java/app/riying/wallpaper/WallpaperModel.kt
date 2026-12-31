@@ -37,6 +37,8 @@ class WallpaperModel(app: Application) : AndroidViewModel(app) {
     private var searchJob: Job? = null
 
     var preview by mutableStateOf<Preview?>(null)
+    var recommendation by mutableStateOf(cover)
+        private set
     var busy by mutableStateOf<String?>(null)
     var canCancel by mutableStateOf(false)
     private var pending: Job? = null
@@ -251,9 +253,18 @@ class WallpaperModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun next() {
-        runTask("正在更换壁纸", true) {
-            withContext(Dispatchers.IO) { Rotation.next(context) { !isActive } }
-            toast("已换一张")
+        val state = library.value
+        val first = state.history.isEmpty()
+        runTask(if (first) "挑选下一张壁纸" else "正在更换壁纸", true) {
+            val photo = withContext(Dispatchers.IO) {
+                Rotation.next(context, if (first) recommendation else null) { !isActive }
+            }
+            if (first) recommendation = photo
+            if (photo.topic == "builtin" && !state.localOnly) {
+                toast(if (state.wifiOnly && !Gallery.wifi(context)) "未连接 Wi-Fi，已换用内置壁纸" else "在线图片暂不可用，已换用内置壁纸")
+            } else if (!first) {
+                toast("已换一张")
+            }
         }
     }
 

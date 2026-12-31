@@ -5,7 +5,7 @@ import org.junit.Test
 
 class LibraryTest {
     @Test fun settingsAndGalleryRoundTrip() {
-        val p = Photo("abcd", "portrait", "url", "thumb", "page", 2000, 3000, "same", Crop(.4f,.63f,true))
+        val p = Photo("abcd", "portrait", "url", "thumb", "page", 2000, 3000, "same", Crop(.4f,.63f,true), 1913103L)
         val s = State(true,true,Target.BOTH,6,19,false,setOf("nature","anime"),true,
             history=listOf(p), favorites=bundled, local=listOf(p.copy(id="local-first")),
             blocked=listOf(p.copy(id="no")),queue=listOf(p), nextAt=16_000_000_000L,
